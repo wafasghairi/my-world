@@ -2,6 +2,10 @@
 
 A learning adventure for children of about 8. The child creates their own teacher, names it, dresses it, and explores a world of eight islands with it. Everything is in Arabic, French and English.
 
+**Play it now: <https://wafasghairi.github.io/my-world/>**
+
+The web link needs no installation. It uses the voice of the device and saves progress on that device only. The natural voice, Google sign-in and AI need the app's own server, described below.
+
 ## Open it on this computer
 
 You need [Node.js](https://nodejs.org) 22 or newer. In a terminal, inside this folder:
