@@ -6,6 +6,8 @@ A learning adventure for children of about 8. The child creates their own teache
 
 The web link needs no installation. It uses the voice of the device and saves progress on that device only. The natural voice, Google sign-in and AI need the app's own server, described below.
 
+On a phone or tablet, add it to the home screen first (browser menu, then "Add to Home Screen") and always open it from that icon. The game reopens at the same level, island and activity. Clearing the browser's data, or playing in a private window, erases the world.
+
 ## Open it on this computer
 
 You need [Node.js](https://nodejs.org) 22 or newer. In a terminal, inside this folder:

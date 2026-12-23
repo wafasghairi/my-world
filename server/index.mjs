@@ -21,7 +21,7 @@ const PORT = Number(process.env.PORT) || 4173;
 const SHARE = process.env.SHARE === '1' || process.argv.includes('--share');
 const hasAi = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.MY_WORLD_AI === '1');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const accounts = createAccounts({ clientId: process.env.GOOGLE_CLIENT_ID?.trim() || '', dir: process.env.DATA_DIR || join(root, 'data') });
 // Nothing may load from, or talk to, any other site. Google's sign-in button is the only exception, and only once it is set up.
 const g = accounts.clientId ? 'https://accounts.google.com/gsi/' : '';

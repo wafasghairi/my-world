@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { useStore } from '../state/store';
 import { Character } from '../character/Character';
 import { DEFAULT_LOOK } from '../state/storage';
-import { Button } from '../ui/ui';
+import { Button, Icon } from '../ui/ui';
+import { levelFor } from '../state/rewards';
 import { HomeIsland } from './IslandArt';
 
 /** "Aziz's World", "Le monde d’Aziz" or "عالم عزيز". An Arabic name gives an Arabic title. */
@@ -62,6 +63,7 @@ export function Sea() {
 export function Hello({ onGo }: { onGo: () => void }) {
   const { profile: p } = useStore();
   if (!p?.look) return null;
+  const lvl = levelFor(p.points);
   return (
     <div className="screen welcome">
       <Sea />
@@ -70,6 +72,7 @@ export function Hello({ onGo }: { onGo: () => void }) {
         <div className="hello-char"><Character look={p.look} pose="wave" emotion="excited" title={p.characterName} /></div>
         <div className="hello-text"><h1>{tr('Welcome to your world, {0}!', p.name)}</h1>
           <p>{p.streak > 1 ? `${tr('{0} days in a row!', p.streak)} ` : ''}{tr('{0} is ready for today’s adventure.', p.characterName)}</p>
+          <p className="hello-level"><Icon name="star" /> {p.stars} <span>{tr('Level {0}, {1}', lvl.level, lvl.title)}</span></p>
           <Button big tone="pink" onClick={onGo}>{tr('Let’s go!')}</Button></div>
       </div>
     </div>

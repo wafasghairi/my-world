@@ -10,6 +10,8 @@ export function homeWorlds(): Profile[] {
   if (KEY === HOME) return [];
   try { return ((JSON.parse(localStorage.getItem(HOME) ?? '{}') as Partial<SaveFile>).profiles ?? []).map(repair).filter((p): p is Profile => !!p); } catch { return []; }
 }
+/** True when this browser event means another tab has just saved. */
+export const isOurSave = (e: StorageEvent) => e.key === KEY && !!e.newValue;
 export interface SaveFile { profiles: Profile[]; activeId: string | null }
 
 export const DEFAULT_SETTINGS: Settings = { sound: true, speech: true, subtitles: true, mic: false, ai: false, unlockAll: false };

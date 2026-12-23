@@ -209,7 +209,7 @@ legend { font-weight: 700; font-size: 1.15rem; padding: 0; margin-bottom: .4rem;
 }
 @media (max-width: 560px) {
   .hello { flex-direction: column-reverse; text-align: center; gap: .5rem; } .hello-text { justify-items: center; } .hello-char { height: 43vh; } 
-  .dock { width: 100%; justify-content: space-around; padding-inline: .3rem; } .dock button { min-width: 0; font-size: .85rem; } .hud-me small { display: none; } .hud-me b { font-size: 1.05rem; } .face { width: 50px; height: 50px; }
+  .dock { width: 100%; justify-content: space-around; padding-inline: .3rem; } .dock button { min-width: 0; font-size: .85rem; } .hud-me small { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; } .hud-me b { font-size: 1.05rem; } .face { width: 50px; height: 50px; }
   .hud-me .meter { min-width: 90px; } .talk-form { flex-wrap: wrap; } .talk-form input { order: -1; flex: 1 0 100%; } .talk-form .btn { flex: 1; } .topbar { padding-inline: .6rem; gap: .5rem; }
 }
 /* phones held sideways */
@@ -244,3 +244,4 @@ legend { font-weight: 700; font-size: 1.15rem; padding: 0; margin-bottom: .4rem;
 .map-lang { position: absolute; z-index: 5; top: calc(5.4rem + var(--safe-t)); inset-inline-end: .8rem; }
 @media (max-width: 900px) { .lang-switch .long { display: none; } .lang-switch .short { display: inline; } .lang-switch button { padding-inline: .5rem; } }
 @media (max-width: 560px) { .topbar { flex-wrap: wrap; row-gap: .35rem; } .topbar h1 { flex: 1 1 0; } .topbar .lang-switch { order: 3; margin-inline: auto; } .topbar .lang-switch button { min-width: 72px; min-height: 40px; } }
+.hello-level { display: inline-flex; align-items: center; gap: .4rem; background: #fffdf7; border-radius: 99px; padding: .45rem 1.1rem .3rem; font-weight: 700; width: fit-content; margin-inline: auto; } .hello-level .icon { color: #F0A500; fill: #FFC530; }

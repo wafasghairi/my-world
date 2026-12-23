@@ -11,7 +11,7 @@ import { RewardLayer } from './ui/RewardLayer';
 import { GrownUpGate } from './ui/GrownUpGate';
 import { Button } from './ui/ui';
 import { signedIn, signOut } from './state/account';
-import { arrived, at, cameFrom } from './state/place';
+import { arrived, at, cameFrom, playing, resume } from './state/place';
 import type { IslandId } from './state/types';
 
 const PAGES = {
@@ -30,6 +30,7 @@ function Game() {
   const first = useRef(true);
   const [panel, setPanel] = useState<null | 'missions' | 'gate' | 'parents'>(null);
   useEffect(() => { if (first.current) { first.current = false; return; } setView({ at: 'hello' }); setPanel(null); }, [profile?.id]);
+  playing(profile?.id ?? null);
   useEffect(() => { at({ view }); }, [view]);
   useEffect(() => { const t = setTimeout(arrived, 4000); return () => clearTimeout(t); }, []);
   const go = (v: View) => { hush(); setView(v); window.scrollTo(0, 0); };
@@ -45,7 +46,7 @@ function Game() {
   const Page = view.at === 'island' ? PAGES[view.id] : null;
   return <>
     {saveFailed && <p className="save-warning" role="alert">{tr('This device could not save your progress. Its storage may be full: a grown-up can help.')}</p>}
-    {view.at === 'hello' && <Hello onGo={map} />}
+    {view.at === 'hello' && <Hello onGo={() => go((resume(profile.id) as View | undefined) ?? { at: 'map' })} />}
     {view.at === 'map' && <WorldMap onOpen={open} onEnter={(id) => { visit(id); go({ at: 'island', id }); }} />}
     {view.at === 'talk' && <TalkScreen onBack={map} />}
     {view.at === 'treasures' && <Treasures onBack={map} />}

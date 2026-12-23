@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { IslandId, MissionKind, Profile } from './types';
-import { load, newProfile, refreshDay, save, type SaveFile } from './storage';
+import { isOurSave, load, newProfile, refreshDay, save, type SaveFile } from './storage';
 import { bumpMission, nextItem, settle, type Gain, type Item } from './rewards';
 import type { Mission } from './types';
 import { keep, whenNewer } from './account';
+import { forget } from './place';
 import { setSoundOn } from '../audio/sfx';
 
 export interface FinishInput { id: string; stars: number; mission?: MissionKind }
@@ -44,6 +45,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSaveFailed(!save(next));
     keep(next);
   }, []);
+  // The game can be open in two tabs: take over what the other one saved, so an old copy never overwrites progress.
+  useEffect(() => {
+    const other = (e: StorageEvent) => {
+      if (!isOurSave(e)) return;
+      const next = { profiles: load().profiles, activeId: ref.current.activeId };
+      ref.current = next; setData(next);
+    };
+    window.addEventListener('storage', other);
+    // Ask the browser not to clear the child's world when the device runs low on space.
+    void navigator.storage?.persist?.().catch(() => {});
+    return () => window.removeEventListener('storage', other);
+  }, []);
   useEffect(() => whenNewer((p) => { const next = { profiles: [refreshDay(p)], activeId: p.id }; ref.current = next; setData(next); setSaveFailed(!save(next)); }), []);
 
   const change = useCallback((fn: (p: Profile) => { profile: Profile; items?: Item[]; missions?: Mission[] }) => {
@@ -81,7 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     bringProfile: (p) => commit({ profiles: [refreshDay(p)], activeId: p.id }),
     selectProfile: (id) => { setGains([]); commit({ ...ref.current, activeId: id }); },
-    deleteProfile: (id) => commit({ profiles: ref.current.profiles.filter((p) => p.id !== id), activeId: ref.current.activeId === id ? null : ref.current.activeId }),
+    deleteProfile: (id) => { forget(id); commit({ profiles: ref.current.profiles.filter((p) => p.id !== id), activeId: ref.current.activeId === id ? null : ref.current.activeId }); },
     update: (fn) => change((p) => ({ profile: fn(p) })),
     finish: ({ id, stars, mission = 'quiz' }) => change((p) => {
       const s = Math.max(1, Math.min(3, Math.round(stars)));
