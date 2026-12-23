@@ -26,6 +26,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The recorded voice is kept on its own branch, so the project itself stays small.
+      - uses: actions/checkout@v4
+        with:
+          ref: voice
+          path: recordings
+      - run: mv recordings/voice dist/voice
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

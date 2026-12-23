@@ -4,7 +4,7 @@ A learning adventure for children of about 8. The child creates their own teache
 
 **Play it now: <https://wafasghairi.github.io/my-world/>**
 
-The web link needs no installation. It uses the voice of the device and saves progress on that device only. The natural voice, Google sign-in and AI need the app's own server, described below.
+The web link needs no installation. The teacher speaks with the natural voice, recorded in advance, but without saying the child's name; stories the child writes are read by the device's own voice. Progress is saved on that device only. Google sign-in and AI are off there.
 
 On a phone or tablet, add it to the home screen first (browser menu, then "Add to Home Screen") and always open it from that icon. The game reopens at the same level, island and activity. Clearing the browser's data, or playing in a private window, erases the world.
 
@@ -95,6 +95,8 @@ To correct a translation, edit `src/i18n/fr.json` or `src/i18n/ar.json`: the Eng
 ## Voices
 
 The teacher's voice is made on the computer that runs the app, by [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Nothing the teacher says is sent to the internet. The voice model has an OpenRAIL-M licence, which lists forbidden uses: read it before selling or publishing the app.
+
+The web link cannot run the voice model, so its sentences were recorded in advance. After changing what the teacher says, run `npm run record` (about 90 minutes for everything, only new sentences after that; it needs ffmpeg) and put the `voice-web` folder on the `voice` branch as `voice`.
 
 If the voice model is missing, the app uses the voices of the device, which can sound robotic.
 
