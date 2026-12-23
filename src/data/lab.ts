@@ -1,0 +1,29 @@
+import { loc } from '../i18n';
+export interface Experiment { id: string; name: string; art: string; time: string; color: string; safety: string; need: [string, string][]; steps: { art: string; text: string }[]; guess: { q: string; a: string[] }; why: string }
+/** Food-cupboard materials only: no heat, flames, blades or strong chemicals. */
+export const EXPERIMENTS: Experiment[] = loc([
+  { id: 'volcano', name: 'Fizzy volcano', art: '🌋', time: '15 minutes', color: '#D9603B', safety: 'Vinegar stings eyes: keep your face back, and wash your hands after.',
+    need: [['🥤', 'A cup'], ['🥄', '2 spoons of baking soda'], ['🫧', 'A drop of dish soap'], ['🍶', 'Half a cup of vinegar'], ['🍽️', 'A big tray']],
+    steps: [{ art: '🍽️', text: 'Put the cup in the middle of the tray. The tray catches the mess.' }, { art: '🥄', text: 'Put two spoons of baking soda in the cup.' }, { art: '🫧', text: 'Add one drop of dish soap. You can add food colouring too.' }, { art: '🍶', text: 'Ask your grown-up to help you pour in the vinegar. Step back and watch!' }],
+    guess: { q: 'What do you think will happen?', a: ['It will foam up', 'It will freeze', 'Nothing'] }, why: 'Vinegar is an acid and baking soda is a base. Together they make a gas called carbon dioxide. The gas makes bubbles, and the soap turns them into foam. The same gas makes soda fizzy!' },
+  { id: 'rainbow', name: 'Walking rainbow', art: '🌈', time: '2 hours, mostly waiting', color: '#7B4FC9', safety: 'Food colouring stains: wear old clothes and cover the table.',
+    need: [['🥛', '3 clear glasses'], ['💧', 'Water'], ['🎨', 'Red and yellow food colouring'], ['🧻', '2 strips of kitchen paper']],
+    steps: [{ art: '🥛', text: 'Put the three glasses in a row. Fill the first and the last with water. Leave the middle one empty.' }, { art: '🎨', text: 'Colour the first glass red and the last glass yellow.' }, { art: '🧻', text: 'Fold the paper strips. Make a bridge from each full glass to the empty one.' }, { art: '⏳', text: 'Wait, and look again every half hour.' }],
+    guess: { q: 'Which colour will the middle glass be?', a: ['Orange', 'Blue', 'Green'] }, why: 'Paper has tiny gaps, and water climbs through them. This is called capillary action. Trees use it too, to help lift water to their leaves. Red and yellow meet in the middle and make orange!' },
+  { id: 'floatingegg', name: 'The floating egg', art: '🥚', time: '10 minutes', color: '#E0A020', safety: 'Raw eggs can carry germs: wash your hands well after touching the egg.',
+    need: [['🥛', '2 tall glasses'], ['💧', 'Water'], ['🧂', '6 spoons of salt'], ['🥚', '1 fresh egg']],
+    steps: [{ art: '💧', text: 'Fill both glasses with water, not quite to the top.' }, { art: '🧂', text: 'Stir six spoons of salt into just one glass, until it disappears.' }, { art: '🥚', text: 'Lower the egg gently into the plain water. Look where it goes.' }, { art: '✨', text: 'Now move the egg to the salty water. What is different?' }],
+    guess: { q: 'Where will the egg float?', a: ['In the salty water', 'In the plain water', 'In both'] }, why: 'Salt makes water denser, which means more stuff is packed in the same space. Dense water pushes up more strongly. That is why people float so easily in the Dead Sea!' },
+  { id: 'pepper', name: 'Running pepper', art: '🧼', time: '5 minutes', color: '#17A2A6', safety: 'Do not rub your eyes: pepper and soap both sting.',
+    need: [['🥣', 'A wide plate of water'], ['🌶️', 'Ground black pepper'], ['🫧', 'Dish soap']],
+    steps: [{ art: '🥣', text: 'Pour a little water into the plate and wait until it is still.' }, { art: '🌶️', text: 'Sprinkle pepper all over the water. It floats.' }, { art: '☝️', text: 'Touch the middle with a clean finger. Not much happens.' }, { art: '🫧', text: 'Put a drop of soap on your finger, and touch the middle again!' }],
+    guess: { q: 'What will the pepper do?', a: ['Rush to the edges', 'Sink at once', 'Turn blue'] }, why: 'Water has a stretchy “skin” called surface tension. Soap breaks the skin in the middle, so the water pulls away to the edges and carries the pepper along. Soap helps wash germs off your hands too!' },
+  { id: 'balloon', name: 'Balloon hair', art: '🎈', time: '5 minutes', color: '#E8378C', safety: 'Ask a grown-up to blow up and tie the balloon, and throw away broken pieces. Never put balloons in your mouth.',
+    need: [['🎈', 'A balloon'], ['🧶', 'A woolly jumper or dry hair'], ['📄', 'Tiny bits of paper']],
+    steps: [{ art: '🎈', text: 'Ask your grown-up to blow up the balloon and tie it.' }, { art: '🧶', text: 'Rub the balloon on your hair or a woolly jumper for 20 seconds.' }, { art: '💇', text: 'Lift the balloon slowly and look in a mirror.' }, { art: '📄', text: 'Now hold it just above the bits of paper.' }],
+    guess: { q: 'What will the paper do?', a: ['Jump up to the balloon', 'Roll away', 'Melt'] }, why: 'Rubbing moves tiny bits called electrons onto the balloon. It gets an electric charge that pulls light things. This is static electricity. Lightning is a giant version of it!' },
+  { id: 'bean', name: 'Bean in a jar', art: '🫘', time: 'A few minutes a day for 10 days', color: '#3DAA5C', safety: 'Dry beans are not a snack: do not eat them raw.',
+    need: [['🫙', 'A clear jar'], ['🧻', 'Kitchen paper'], ['🫘', '2 or 3 dry beans'], ['💧', 'Water']],
+    steps: [{ art: '🧻', text: 'Fill the jar with crumpled kitchen paper.' }, { art: '🫘', text: 'Slide the beans between the paper and the glass, so you can see them.' }, { art: '💧', text: 'Wet the paper, but do not make a pool. Put the jar in a light, warm place.' }, { art: '📓', text: 'Look every day. Keep the paper damp, and draw what you see.' }],
+    guess: { q: 'What will come out first?', a: ['A root', 'A leaf', 'A flower'] }, why: 'Water wakes the baby plant sleeping inside the bean. The root always grows down and the stem always grows up, even if you turn the jar, because plants can feel gravity!' },
+]);

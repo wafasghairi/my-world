@@ -1,0 +1,61 @@
+.char { display: block; width: 100%; height: 100%; overflow: visible; }
+.char g, .char ellipse, .char path { transform-box: view-box; }
+.c-all { transform-origin: 120px 326px; animation: c-breathe 3.4s ease-in-out infinite; }
+.c-head, .c-headback { transform-origin: 120px 170px; animation: c-nod 5s ease-in-out infinite; }
+.c-eyes { transform-origin: 120px 108px; animation: c-blink 4.6s infinite; }
+.c-arm-l { transform-origin: 86px 192px; animation: c-swayl 3.4s ease-in-out infinite; }
+.c-arm-r { transform-origin: 154px 192px; animation: c-swayr 3.4s ease-in-out infinite; }
+.c-leg-l { transform-origin: 100px 248px; }
+.c-leg-r { transform-origin: 140px 248px; }
+.c-shadow { transform-origin: 120px 326px; }
+.c-talk { transform-origin: 120px 142px; animation: c-talk .28s ease-in-out infinite alternate; }
+.c-wings { transform-origin: 120px 200px; animation: c-flap 1.6s ease-in-out infinite alternate; }
+.c-cape { transform-origin: 120px 180px; animation: c-cape 2.2s ease-in-out infinite alternate; }
+.c-tail { transform-origin: 176px 60px; animation: c-tail 2.4s ease-in-out infinite alternate; }
+.c-flame { transform-origin: 120px 322px; animation: c-flame .18s linear infinite alternate; }
+
+.pose-wave .c-arm-r { animation: c-wave .5s ease-in-out infinite alternate; }
+.pose-point .c-arm-r { animation: c-point 1s ease-in-out infinite alternate; }
+.pose-think .c-arm-r { animation: none; transform: rotate(146deg); }
+.pose-think .c-head, .pose-think .c-headback { animation: c-tilt 2.4s ease-in-out infinite alternate; }
+
+.pose-walk .c-all { animation: c-bob .3s ease-in-out infinite alternate; }
+.pose-walk .c-leg-l { animation: c-step .3s ease-in-out infinite alternate; }
+.pose-walk .c-leg-r { animation: c-step .3s ease-in-out infinite alternate-reverse; }
+.pose-walk .c-arm-l { animation: c-swing .3s ease-in-out infinite alternate-reverse; }
+.pose-walk .c-arm-r { animation: c-swing .3s ease-in-out infinite alternate; }
+
+.pose-jump .c-all, .pose-celebrate .c-all { animation: c-jump .62s cubic-bezier(.3, 0, .5, 1) infinite alternate; }
+.pose-jump .c-shadow, .pose-celebrate .c-shadow { animation: c-shadow .62s cubic-bezier(.3, 0, .5, 1) infinite alternate; }
+.pose-celebrate .c-arm-r { animation: c-cheerr .31s ease-in-out infinite alternate; }
+.pose-celebrate .c-arm-l { animation: c-cheerl .31s ease-in-out infinite alternate; }
+.pose-jump .c-arm-r { animation: none; transform: rotate(-60deg); }
+.pose-jump .c-arm-l { animation: none; transform: rotate(60deg); }
+
+@keyframes c-breathe { 50% { transform: scale(1.008, .985); } }
+@keyframes c-nod { 50% { transform: rotate(1.4deg); } }
+@keyframes c-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes c-swayl { 50% { transform: rotate(4deg); } }
+@keyframes c-swayr { 50% { transform: rotate(-4deg); } }
+@keyframes c-talk { from { transform: scaleY(.35); } to { transform: scaleY(1.05); } }
+@keyframes c-flap { to { transform: scaleX(.86); } }
+@keyframes c-cape { to { transform: skewX(4deg); } }
+@keyframes c-tail { to { transform: rotate(7deg); } }
+@keyframes c-flame { to { transform: scaleY(1.02); opacity: .7; } }
+@keyframes c-wave { from { transform: rotate(-98deg); } to { transform: rotate(-134deg); } }
+@keyframes c-point { from { transform: rotate(-78deg); } to { transform: rotate(-88deg) translateY(3px); } }
+@keyframes c-tilt { from { transform: rotate(3deg); } to { transform: rotate(7deg); } }
+@keyframes c-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
+@keyframes c-step { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+@keyframes c-swing { from { transform: rotate(30deg); } to { transform: rotate(-30deg); } }
+@keyframes c-jump { from { transform: translateY(0) scale(1.05, .93); } 25% { transform: translateY(-4px) scale(1, 1); } to { transform: translateY(-34px) scale(.98, 1.03); } }
+@keyframes c-shadow { to { transform: scale(.68); opacity: .1; } }
+@keyframes c-cheerr { from { transform: rotate(-108deg); } to { transform: rotate(-138deg); } }
+@keyframes c-cheerl { from { transform: rotate(108deg); } to { transform: rotate(138deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .char * { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+  .pose-wave .c-arm-r, .pose-celebrate .c-arm-r { transform: rotate(-145deg); }
+  .pose-celebrate .c-arm-l { transform: rotate(145deg); }
+  .pose-point .c-arm-r { transform: rotate(-82deg); }
+}
