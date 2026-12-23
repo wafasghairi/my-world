@@ -23,7 +23,7 @@ export default function Creativity({ onBack }: { onBack: () => void }) {
     { id: 'colour', title: tr('Colouring'), art: '🖍️', blurb: tr('Tap to fill with colour'), view: (exit) => <Colour exit={exit} /> },
     { id: 'describe', title: tr('Describe the picture'), art: '🖼️', blurb: tr('What can you see?'), intro: tr('Look at the picture carefully and write what you see. Try to find lots of things!'), view: (exit) => <Describe exit={exit} /> },
     { id: 'imagine', title: tr('Imagination challenge'), art: '💭', blurb: tr('Wild ideas welcome'), view: (exit) => <Imagine exit={exit} /> },
-    { id: 'gallery', title: tr('My gallery'), art: '🎨', blurb: tr('{0} drawings, {1} stories', p.drawings.length, p.stories.length), view: () => <Gallery /> },
+    { id: 'gallery', title: tr('My gallery'), art: '🎨', blurb: tr('{0} drawings, {1} stories', p.drawings.length, p.stories.length), intro: tr('My gallery'), view: () => <Gallery /> },
   ]} />;
 }
 function useSaveStory() {
@@ -128,7 +128,7 @@ function Describe({ exit }: G) {
     const found: string[] = [], missed: string[] = [];
     for (const [name, keys] of Object.entries(pic.words)) (has(t, keys as readonly string[]) ? found : missed).push(tr(name));
     setTold({ found, missed });
-    say(found.length ? tr('You saw {0} things: {1}! {2}', found.length, found.join(', '), missed.length ? tr('Can you also spot the {0}?', missed[0]) : tr('You saw everything!')) : tr('I like how you write! Look again: can you find the {0}?', missed[0]), { emotion: 'excited', pose: 'point' });
+    say(found.length ? tr('You saw {0} things: {1}! {2}', found.length, found.join('! '), missed.length ? tr('Can you also spot the {0}?', missed[0]) : tr('You saw everything!')) : tr('I like how you write! Look again: can you find the {0}?', missed[0]), { emotion: 'excited', pose: 'point' });
   };
   const stars = !told ? 1 : told.found.length >= 5 ? 3 : told.found.length >= 2 ? 2 : 1;
   if (over) return <Finish stars={stars} note={tr('Your description is in the gallery.')} exit={exit} />;

@@ -8,10 +8,10 @@ export async function lines(lang: Lang, dict: Record<string, string>, keys: stri
   const { WORDS, plainExample } = await import('../src/data/words');
   const { ANIMALS } = await import('../src/data/animals');
   const { COUNTRIES, CONTINENTS, OCEANS } = await import('../src/data/geography');
-  const { PLANETS } = await import('../src/data/space');
+  const { PLANETS, SPACE_TOPICS } = await import('../src/data/space');
   const { EXPERIMENTS } = await import('../src/data/lab');
   const { ISLANDS } = await import('../src/state/islands');
-  const { PICTURES } = await import('../src/data/creative');
+  const { PICTURES, HEROES, PLACES, OBJECTS, PROBLEMS } = await import('../src/data/creative');
   const { makePattern, makeProblem } = await import('../src/games/logic');
   const { introduce, opening, respond } = await import('../src/teacher/brain');
   const { newProfile } = await import('../src/state/storage');
@@ -55,7 +55,20 @@ export async function lines(lang: Lang, dict: Record<string, string>, keys: stri
     for (let n = 1; n <= i.needs; n++) say(tr('{0} is still sleeping in the mist. We need {1} more {2} to wake it up!', i.name, n, n === 1 ? tr('star') : tr('stars')));
   }
   for (let n = 1; n <= 5; n++) say(tr('Yes! {0} to go.', n));
-for (const pic of PICTURES) for (const x of Object.keys(pic.words)) { say(tr('Can you also spot the {0}?', tr(x))); say(tr('I like how you write! Look again: can you find the {0}?', tr(x))); }
+  for (let n = 1; n <= 12; n++) say(tr('You saw {0} things: {1}! {2}', n, tr('sun'), ''));
+  for (const pic of PICTURES) for (const x of Object.keys(pic.words)) { say(`${tr(x)}!`); say(tr('Can you also spot the {0}?', tr(x))); say(tr('I like how you write! Look again: can you find the {0}?', tr(x))); }
+  // The short line under each activity is read aloud when it opens.
+  const screens = import.meta.glob('../src/islands/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  for (const code of Object.values(screens)) for (const m of code.matchAll(/(?:blurb|intro): tr\('((?:[^'\\]|\\.)*)'/g)) {
+    if (!m[1].includes('{')) say(tr(m[1]));
+    else if (m[1].includes('word')) for (const l of ['English', 'French', 'Arabic']) say(tr(m[1], tr(l)));
+  }
+  for (const s of SPACE_TOPICS) say(tr('{0} discoveries', s.facts.length));
+  for (const h of HEROES) for (const p of PLACES) say(tr('Once upon a time, {0} lived in {1}. One morning, they found {2}. But then something strange happened: {3}!', h, p, OBJECTS[PLACES.indexOf(p)], PROBLEMS[PLACES.indexOf(p)]));
+  for (const x of ['sun', 'clouds', 'bird', 'boat', 'door', 'window', 'flower', 'ball', 'fish', 'palm tree']) say(tr('Look closely at the {0}.', tr(x)));
+  // Small sums a child asks in the conversation.
+  const { sum } = await import('../src/teacher/brain');
+  for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) for (const o of ['+', '-', '*']) if (o !== '-' || a >= b) say(sum(`${a}${o}${b}`)!);
   const before = out.size;
   for (let l = 1; l <= 3; l++) for (let n = 0; n < 4000; n++) { const p = makeProblem(l), k = makePattern(l); say(p.q); say(p.why); say(k.why); }
   return { pieces: [...out].map(([id, x]) => ({ id, ...x })), sums: out.size - before };

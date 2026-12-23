@@ -39,6 +39,7 @@ export function splitScripts(text: string): SpeechPart[] {
     for (const piece of run.split(/([“«]\s?[^”»]+[”»])/)) {
       const word = piece.replace(/[“”«»\s]+/g, ' ').trim().toLowerCase();
       if (/\p{L}|\p{N}/u.test(piece)) parts.push({ text: piece, lang: OWN.get(word) ?? (LANG === 'fr' ? 'fr' : LANG === 'ar' && !/\p{L}/u.test(piece) ? 'ar' : 'en') });
+      else if (/[!?]/.test(piece) && parts.length) parts.at(-1)!.text += piece.trim(); // “word”? keeps its question mark
     }
   }
   // Join neighbours in the same language, so sentences keep their melody.

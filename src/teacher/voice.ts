@@ -33,9 +33,15 @@ export async function useRecordings(folder: string) {
 export const hasRecordings = () => !!recorded;
 /** What to read aloud for a text. A child's name cannot be recorded in advance, so a recorded voice leaves it out. */
 export function aloud(text: string, names: string[]): SpeechPart[] {
-  const all = splitScripts(text);
-  if (!recorded || toPieces(all).every((p) => recorded!.has(recordingId(p)))) return all;
-  return splitScripts(withoutNames(text.replace(/[\u2068\u2069]/g, ''), names));
+  if (!recorded) return splitScripts(text);
+  // Sentence by sentence: the name is left out only where that gives a recorded sentence, never leaving a hole like "Once upon a time lived in".
+  const missing = (parts: SpeechPart[]) => toPieces(parts).filter((p) => !recorded!.has(recordingId(p))).length;
+  return (text.replace(/[\u2068\u2069]/g, '').match(/[^.!?؟]+[.!?؟]*\s*/g) ?? [text]).flatMap((s) => {
+    const full = splitScripts(s), n = missing(full);
+    if (!n) return full;
+    const short = splitScripts(withoutNames(s, names));
+    return missing(short) < n ? short : full;
+  });
 }
 /** One recording gives the four voices: a little slower is also a little deeper. */
 const PACE: Record<string, number> = { bright: 1, calm: 0.94, deep: 0.85, tiny: 1.14 };
@@ -49,18 +55,23 @@ let audio: AudioContext | null = null;
 const wake = () => { try { audio ??= new AudioContext(); if (audio.state === 'suspended') void audio.resume(); } catch { /* no sound on this device */ } };
 if (typeof window !== 'undefined' && 'AudioContext' in window) for (const e of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(e, wake, { capture: true, passive: true });
 
-const clips = new Map<string, Promise<AudioBuffer>>();
+const clips = new Map<string, { made: Promise<AudioBuffer>; dead: () => boolean }>();
 function clip(text: string, lang: Lang, style: string, signal: AbortSignal): Promise<AudioBuffer> {
   const key = `${recorded ? '' : style}|${lang}|${text}`;
   const known = clips.get(key);
-  if (known) return known;
+  // A download that was cancelled by the next tap must not be used again.
+  if (known && !known.dead()) return known.made;
+  let ready = false;
   const made = (async () => {
     const res = recorded ? await fetch(`${shelf}${recordingId({ t: text, lang })}.mp3`, { signal }) : await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang, style }), signal });
     if (!res.ok) throw new Error(`voice ${res.status}`);
-    return audio!.decodeAudioData(await res.arrayBuffer());
+    const sound = await audio!.decodeAudioData(await res.arrayBuffer());
+    ready = true;
+    return sound;
   })();
-  clips.set(key, made);
-  made.catch(() => clips.delete(key));
+  const entry = { made, dead: () => signal.aborted && !ready };
+  clips.set(key, entry);
+  made.catch(() => { if (clips.get(key) === entry) clips.delete(key); });
   if (clips.size > 60) clips.delete(clips.keys().next().value!);
   return made;
 }

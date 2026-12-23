@@ -39,7 +39,7 @@ export default function Vocabulary({ onBack }: { onBack: () => void }) {
       { id: `sentence-${lang}`, title: tr('Finish the sentence'), art: '🧩', blurb: tr('One word is missing'), view: (exit) => <Quiz id={`vocabulary:sentence-${lang}`} make={q.sentence} exit={exit} /> },
       ...(noVoice ? [] : [{ id: `listen-${lang}`, title: tr('Listen and choose'), art: '👂', blurb: tr('Open your ears'), view: (exit: () => void) => <Quiz id={`vocabulary:listen-${lang}`} make={q.listen} exit={exit} picture /> }]),
       { id: `bubbles-${lang}`, title: tr('Word bubbles'), art: '🫧', blurb: tr('Pop the right word'), view: (exit) => <Bubbles lang={lang} deck={deck} exit={exit} /> },
-      { id: 'book', title: tr('My word book'), art: '📖', blurb: tr('{0} words so far', p.learned.length), view: () => <WordBook /> },
+      { id: 'book', title: tr('My word book'), art: '📖', blurb: tr('{0} words so far', p.learned.length), intro: tr('My word book'), view: () => <WordBook /> },
     ]}>
       <div className="lang-pick" role="group" aria-label={tr('Language for the games')}><span>{tr('Play in')}</span>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={lang === l} onClick={() => { play('tap'); setLang(l); }}>{LANG_NAMES[l]}</button>)}</div>
       {noVoice && <p className="note">{tr('This device has no {0} voice, so listening games are hidden. A grown-up can add one in the device’s language settings.', name)}</p>}
