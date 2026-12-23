@@ -1,5 +1,5 @@
 import { tr } from './i18n';
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StoreProvider, useStore } from './state/store';
 import { TeacherProvider, useTeacher } from './teacher/TeacherContext';
 import { Hello, Profiles } from './world/Profiles';
@@ -11,6 +11,7 @@ import { RewardLayer } from './ui/RewardLayer';
 import { GrownUpGate } from './ui/GrownUpGate';
 import { Button } from './ui/ui';
 import { signedIn, signOut } from './state/account';
+import { arrived, at, cameFrom } from './state/place';
 import type { IslandId } from './state/types';
 
 const PAGES = {
@@ -25,9 +26,12 @@ type View = { at: 'hello' } | { at: 'map' } | { at: 'island'; id: IslandId } | {
 function Game() {
   const { profile, selectProfile, visit, saveFailed } = useStore();
   const { hush } = useTeacher();
-  const [view, setView] = useState<View>({ at: 'hello' });
+  const [view, setView] = useState<View>(() => (cameFrom().view as View | undefined) ?? { at: 'hello' });
+  const first = useRef(true);
   const [panel, setPanel] = useState<null | 'missions' | 'gate' | 'parents'>(null);
-  useEffect(() => { setView({ at: 'hello' }); setPanel(null); }, [profile?.id]);
+  useEffect(() => { if (first.current) { first.current = false; return; } setView({ at: 'hello' }); setPanel(null); }, [profile?.id]);
+  useEffect(() => { at({ view }); }, [view]);
+  useEffect(() => { const t = setTimeout(arrived, 4000); return () => clearTimeout(t); }, []);
   const go = (v: View) => { hush(); setView(v); window.scrollTo(0, 0); };
   const map = () => go({ at: 'map' });
   const open = (s: Screen) => {

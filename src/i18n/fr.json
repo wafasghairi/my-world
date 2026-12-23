@@ -615,9 +615,9 @@
  "Alright, off we go!": "D’accord, on continue !",
  "Hello {0}! I am so happy to see you.": "Bonjour {0} ! Quelle joie de te voir !",
  "I feel fantastic, because we are together!": "Je me sens en pleine forme, parce que nous sommes ensemble !",
- "You are {0}, and this whole world is named after you!": "Tu es {0}, et tout ce monde porte ton prénom !",
+ "This whole world is named after you, {0}!": "Tout ce monde porte ton prénom, {0} !",
  "You already learned all five words for today! Five new ones arrive tomorrow. You can play with them again on Vocabulary Island.": "Tu as déjà appris les cinq mots du jour ! Cinq nouveaux arrivent demain. Tu peux rejouer avec eux sur l’île du vocabulaire.",
- "I am {0}, and you created me! I am a computer character, and I love learning with you.": "Je m’appelle {0}, et c’est toi qui m’as créé ! Je suis un personnage d’ordinateur, et j’adore apprendre avec toi.",
+ "{0}, that is me! You created me. I am a computer character, and I love learning with you.": "{0}, c’est moi ! C’est toi qui m’as créé. Je suis un personnage d’ordinateur, et j’adore apprendre avec toi.",
  "You are very welcome!": "Avec plaisir !",
  "Goodbye, {0}! You worked well today. Come back soon!": "Au revoir, {0} ! Tu as bien travaillé aujourd’hui. Reviens vite !",
  "“{0}” means {1}. For example: {2}": "« {0} » veut dire : {1}. Par exemple : {2}",
@@ -1484,5 +1484,8 @@
  "Heart shape": "En cœur",
  "Round eyes": "Ronds",
  "Short brows": "Courts",
- "{0} discoveries": "{0} découvertes"
+ "{0} discoveries": "{0} découvertes",
+ "Your work here is not saved yet. Change the language and start it again?": "Ton travail ici n’est pas encore enregistré. Changer de langue et recommencer ?",
+ "Progress is saved in this browser, under this Google account. The Google email address and photo are not kept.": "Les progrès sont enregistrés dans ce navigateur, sous ce compte Google. L’adresse e-mail et la photo Google ne sont pas conservées.",
+ "A natural voice, recorded in advance. Stories your child writes use the voice of this device.": "Une voix naturelle, enregistrée à l’avance. Les histoires écrites par votre enfant utilisent la voix de cet appareil."
 }

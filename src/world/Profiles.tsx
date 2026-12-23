@@ -1,6 +1,7 @@
 import { LANG, tr } from '../i18n';
 import { homeWorlds } from '../state/storage';
 import { signedIn, signOut } from '../state/account';
+import { LangSwitch } from '../ui/LangSwitch';
 import { LanguagePick } from './SignIn';
 import { useState } from 'react';
 import { useStore } from '../state/store';
@@ -64,6 +65,7 @@ export function Hello({ onGo }: { onGo: () => void }) {
   return (
     <div className="screen welcome">
       <Sea />
+      <div className="lang-top"><LangSwitch /></div>
       <div className="hello">
         <div className="hello-char"><Character look={p.look} pose="wave" emotion="excited" title={p.characterName} /></div>
         <div className="hello-text"><h1>{tr('Welcome to your world, {0}!', p.name)}</h1>

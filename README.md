@@ -86,7 +86,7 @@ Good to know:
 
 ## Languages
 
-Choose العربية, Français or English on the first screen or in the grown-ups panel. The first time, the app follows the language of the browser. The built-in teacher understands questions in all three languages at any time.
+The three languages are always at the top of the screen: tap ع, FR or EN at any time and the child stays in the same place. The first time, the app follows the language of the browser. The built-in teacher understands questions in all three languages at any time.
 
 To correct a translation, edit `src/i18n/fr.json` or `src/i18n/ar.json`: the English text is on the left, the translation on the right. The daily words are in `src/data/words.ts`. In Arabic the child is addressed in the masculine form.
 

@@ -234,3 +234,13 @@ legend { font-weight: 700; font-size: 1.15rem; padding: 0; margin-bottom: .4rem;
 .replay { right: auto; inset-inline-end: .5rem; }
 [dir=rtl] .bubble { padding-inline: 1.1rem 3.7rem; } [dir=rtl] .map-bubble { padding-inline: 1.2rem .6rem; }
 @media (max-width: 760px) { [dir=rtl] .companion .bubble { padding-inline: .9rem 3.4rem; } }
+
+/* the three languages, on every screen */
+.lang-switch { display: inline-flex; gap: 2px; background: #fffdf7; border-radius: 99px; padding: 3px; flex: none; box-shadow: 0 3px 0 #0a3e5c33; }
+.lang-switch button { min-width: 44px; min-height: 42px; padding: .2rem .8rem 0; border-radius: 99px; color: var(--ink); font-weight: 700; line-height: 1; }
+.lang-switch button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.lang-switch .short { display: none; }
+.lang-top { position: absolute; z-index: 5; top: calc(.7rem + var(--safe-t)); inset-inline: 0; display: flex; justify-content: center; }
+.map-lang { position: absolute; z-index: 5; top: calc(5.4rem + var(--safe-t)); inset-inline-end: .8rem; }
+@media (max-width: 900px) { .lang-switch .long { display: none; } .lang-switch .short { display: inline; } .lang-switch button { padding-inline: .5rem; } }
+@media (max-width: 560px) { .topbar { flex-wrap: wrap; row-gap: .35rem; } .topbar h1 { flex: 1 1 0; } .topbar .lang-switch { order: 3; margin-inline: auto; } .topbar .lang-switch button { min-width: 72px; min-height: 40px; } }

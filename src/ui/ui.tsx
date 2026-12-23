@@ -1,4 +1,5 @@
 import { tr } from '../i18n';
+import { LangSwitch } from './LangSwitch';
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { play } from '../audio/sfx';
 
@@ -27,7 +28,7 @@ export function Button({ tone = 'sun', big, className = '', onClick, type = 'but
   return <button type={type} className={`btn ${tone} ${big ? 'big' : ''} ${className}`} onClick={(e) => { play('tap'); onClick?.(e); }} {...rest} />;
 }
 export function TopBar({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
-  return <header className="topbar"><button className="round-btn" onClick={() => { play('tap'); onBack(); }} aria-label={tr('Go back')}><Icon name="back" /></button><h1>{title}</h1><div className="topbar-side">{children}</div></header>;
+  return <header className="topbar"><button className="round-btn" onClick={() => { play('tap'); onBack(); }} aria-label={tr('Go back')}><Icon name="back" /></button><h1>{title}</h1><div className="topbar-side">{children}</div><LangSwitch /></header>;
 }
 export function Stars({ n, of = 3 }: { n: number; of?: number }) {
   return <span className="stars" role="img" aria-label={tr('{0} of {1} stars', n, of)}>{Array.from({ length: of }, (_, i) => <span key={i} className={i < n ? 'on' : ''}><Icon name="star" /></span>)}</span>;

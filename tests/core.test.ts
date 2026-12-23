@@ -98,7 +98,7 @@ describe('built-in teacher', () => {
     expect(respond(kid(), 'what is 1234 + 4321?').say).toContain('5555');
   });
   it('knows the child and starts the lesson when asked', () => {
-    expect(respond(kid(), 'what is my name?').say).toContain('You are');
+    expect(respond(kid(), 'what is my name?').say).toContain('named after you, ');
     expect(respond(kid(), 'Can you teach me new words?').say).toContain('Our new word is');
   });
   it('puts safety before the lesson', () => { expect(respond(kid(), 'a boy at school hits me').say).toContain('grown-up you trust'); expect(respond(kid(), 'I am sad').emotion).toBe('caring'); });

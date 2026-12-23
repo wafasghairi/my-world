@@ -2,8 +2,9 @@ import { tr } from '../i18n';
 import type { Lang } from '../state/types';
 import { VOICES } from '../character/options';
 import { LANG } from '../i18n';
+import { recordingId, splitScripts, toPieces, withoutNames, type Piece, type SpeechPart } from './pieces';
 
-export interface SpeechPart { text: string; lang?: Lang }
+export type { SpeechPart };
 const TAG: Record<Lang, string> = { en: 'en-US', fr: 'fr-FR', ar: 'ar-SA' };
 
 /* ---------- the voices of the device ---------- */
@@ -20,6 +21,24 @@ export function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
 }
 /* ---------- the natural voice, made by our own server on this computer ---------- */
 let natural = false;
+/** The web link has no server: there the same voice was recorded in advance (npm run record). */
+let recorded: Set<string> | null = null;
+let shelf = '';
+export async function useRecordings(folder: string) {
+  try {
+    const r = await fetch(`${folder}index.json`);
+    if (r.ok) { recorded = new Set(await r.json() as string[]); shelf = folder; natural = true; }
+  } catch (e) { console.warn('No recordings here, using the voice of the device', e); }
+}
+export const hasRecordings = () => !!recorded;
+/** What to read aloud for a text. A child's name cannot be recorded in advance, so a recorded voice leaves it out. */
+export function aloud(text: string, names: string[]): SpeechPart[] {
+  const all = splitScripts(text);
+  if (!recorded || toPieces(all).every((p) => recorded!.has(recordingId(p)))) return all;
+  return splitScripts(withoutNames(text.replace(/[\u2068\u2069]/g, ''), names));
+}
+/** One recording gives the four voices: a little slower is also a little deeper. */
+const PACE: Record<string, number> = { bright: 1, calm: 0.94, deep: 0.85, tiny: 1.14 };
 /** Called once at start-up with what the server reported. */
 export const setNaturalVoice = (on: boolean) => { natural = on; };
 export const hasNaturalVoice = () => natural;
@@ -32,11 +51,11 @@ if (typeof window !== 'undefined' && 'AudioContext' in window) for (const e of [
 
 const clips = new Map<string, Promise<AudioBuffer>>();
 function clip(text: string, lang: Lang, style: string, signal: AbortSignal): Promise<AudioBuffer> {
-  const key = `${style}|${lang}|${text}`;
+  const key = `${recorded ? '' : style}|${lang}|${text}`;
   const known = clips.get(key);
   if (known) return known;
   const made = (async () => {
-    const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang, style }), signal });
+    const res = recorded ? await fetch(`${shelf}${recordingId({ t: text, lang })}.mp3`, { signal }) : await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang, style }), signal });
     if (!res.ok) throw new Error(`voice ${res.status}`);
     return audio!.decodeAudioData(await res.arrayBuffer());
   })();
@@ -46,11 +65,6 @@ function clip(text: string, lang: Lang, style: string, signal: AbortSignal): Pro
   return made;
 }
 
-const BLANK: Record<Lang, string> = { en: ' hmm hmm ', fr: ' hum hum ', ar: ' كذا ' };
-const clean = (s: string, lang: Lang) => s.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/_{2,}/g, BLANK[lang]).replace(/[“”«»"]/g, '').replace(/\s+/g, ' ').trim();
-/** Short pieces start sooner, and Chrome silently cuts long utterances. */
-const sentences = (s: string) => s.match(/[^.!?؟]+[.!?؟]*\s*/g) ?? [s];
-type Piece = { t: string; lang: Lang };
 
 let token = 0;
 let keep: SpeechSynthesisUtterance[] = [];
@@ -66,7 +80,7 @@ export function stopSpeaking() {
 export function speak(parts: SpeechPart[], style: string, onEnd: () => void) {
   stopSpeaking();
   const mine = token;
-  const queue: Piece[] = parts.flatMap(({ text, lang = LANG }) => sentences(clean(text, lang)).filter((t) => /[\p{L}\p{N}]/u.test(t)).map((t) => ({ t: t.trim(), lang })));
+  const queue = toPieces(parts);
   const finish = () => { if (mine === token) { token++; onEnd(); } };
   const silent = () => { setTimeout(finish, Math.min(9000, 700 + parts.map((p) => p.text).join(' ').split(/\s+/).length * 260)); };
   if (!queue.length) return silent();
@@ -74,14 +88,17 @@ export function speak(parts: SpeechPart[], style: string, onEnd: () => void) {
   else speakDevice(queue, style, mine, finish, silent);
 }
 
+/** A story the child wrote was never recorded: the device reads that part. */
+const can = (p: Piece) => !recorded || recorded.has(recordingId(p));
 async function speakNatural(queue: Piece[], style: string, mine: number, finish: () => void, silent: () => void) {
   const ctl = new AbortController(); abort = ctl;
   for (let i = 0; i < queue.length; i++) {
     let buffer: AudioBuffer;
+    if (!can(queue[i])) { await new Promise<void>((done) => speakDevice([queue[i]], style, mine, done, done)); if (mine !== token) return; continue; }
     try {
       const now = clip(queue[i].t, queue[i].lang, style, ctl.signal);
       // Prepare the next sentence while this one is playing.
-      if (queue[i + 1]) clip(queue[i + 1].t, queue[i + 1].lang, style, ctl.signal).catch(() => {});
+      if (queue[i + 1] && can(queue[i + 1])) clip(queue[i + 1].t, queue[i + 1].lang, style, ctl.signal).catch(() => {});
       buffer = await now;
     } catch (err) {
       if (mine !== token) return;
@@ -94,7 +111,7 @@ async function speakNatural(queue: Piece[], style: string, mine: number, finish:
     await new Promise<void>((done) => {
       const s = audio!.createBufferSource();
       s.buffer = buffer;
-      if (style === 'tiny') s.playbackRate.value = 1.17; // a little faster is also a little higher
+      s.playbackRate.value = recorded ? PACE[style] ?? 1 : style === 'tiny' ? 1.17 : 1; // a little faster is also a little higher
       s.connect(audio!.destination); s.onended = () => done();
       source = s; s.start();
     });

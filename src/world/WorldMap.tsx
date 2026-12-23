@@ -1,3 +1,4 @@
+import { LangSwitch } from '../ui/LangSwitch';
 import { tr } from '../i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Character } from '../character/Character';
@@ -189,6 +190,7 @@ export function WorldMap({ onEnter, onOpen }: { onEnter: (id: IslandId) => void;
         <div className="hud-side"><span className="star-count" aria-label={tr('{0} stars', p.stars)}><Icon name="star" /> {p.stars}</span>
           <button className="round-btn" onClick={() => onOpen('parents')} aria-label={tr('For grown-ups')}><Icon name="parent" /></button></div>
       </header>
+      <div className="map-lang"><LangSwitch /></div>
 
       <div className="map-foot">
         {t.text && !walking && (!quiet || inIsland) && <div className="bubble map-bubble" aria-live="polite">

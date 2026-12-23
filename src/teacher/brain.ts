@@ -117,9 +117,9 @@ export function respond(p: Profile, text: string, seed = p.chat.length): Reply {
   if (about(t, 'joke')) return aside(pick(JOKES, seed), 'cheeky');
   if (about(t, 'hello') && t.split(' ').length <= 3) return aside(tr('Hello {0}! I am so happy to see you.', p.name), 'happy', 'wave');
   if (about(t, 'how')) return aside(tr('I feel fantastic, because we are together!'), 'excited', 'jump');
-  if (about(t, 'myName')) return aside(tr('You are {0}, and this whole world is named after you!', p.name), 'excited', 'point');
+  if (about(t, 'myName')) return aside(tr('This whole world is named after you, {0}!', p.name), 'excited', 'point');
   if (about(t, 'words')) return w ? { say: introduce(w), emotion: 'excited', pose: 'point', lesson: { ...lesson, step: 'open', tries: 0 } } : aside(tr('You already learned all five words for today! Five new ones arrive tomorrow. You can play with them again on Vocabulary Island.'), 'happy', 'point');
-  if (about(t, 'yourName')) return aside(tr('I am {0}, and you created me! I am a computer character, and I love learning with you.', p.characterName), 'happy', 'wave');
+  if (about(t, 'yourName')) return aside(tr('{0}, that is me! You created me. I am a computer character, and I love learning with you.', p.characterName), 'happy', 'wave');
   if (about(t, 'thanks')) return aside(tr('You are very welcome!'), 'happy');
   if (about(t, 'bye')) return { say: tr('Goodbye, {0}! You worked well today. Come back soon!', p.name), emotion: 'happy', pose: 'wave', lesson };
   const math = sum(text);

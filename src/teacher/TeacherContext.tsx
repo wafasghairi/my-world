@@ -1,9 +1,8 @@
-import { LANG, tr } from '../i18n';
-import { WORDS } from '../data/words';
+import { tr } from '../i18n';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Emotion, Pose } from '../state/types';
 import { useStore } from '../state/store';
-import { speak, stopSpeaking, type SpeechPart } from './voice';
+import { aloud, speak, stopSpeaking, type SpeechPart } from './voice';
 import { play } from '../audio/sfx';
 
 export interface SayOptions { emotion?: Emotion; pose?: Pose; /** Overrides what is read aloud, e.g. to switch language mid-sentence. */ parts?: SpeechPart[] }
@@ -30,6 +29,8 @@ export function TeacherProvider({ children }: { children: ReactNode }) {
   const last = useRef<{ text: string; o: SayOptions } | null>(null);
   const prefs = useRef({ speech: true, voice: 'bright' });
   prefs.current = { speech: profile?.settings.speech ?? true, voice: profile?.look?.voice ?? 'bright' };
+  const names = useRef<string[]>([]);
+  names.current = [profile?.name ?? '', profile?.characterName ?? ''];
   const count = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -44,7 +45,7 @@ export function TeacherProvider({ children }: { children: ReactNode }) {
     last.current = { text, o };
     count.current++;
     setState({ text, emotion: o.emotion, pose: o.pose ?? 'idle', talking: true });
-    voice(o.parts ?? splitScripts(text));
+    voice(o.parts ?? aloud(text, names.current));
   }, [voice]);
   const hush = useCallback(() => { stopSpeaking(); clearTimeout(timer.current); setState((s) => ({ ...s, talking: false, pose: 'idle' })); }, []);
 
@@ -62,21 +63,6 @@ export function TeacherProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={{ ...state, ...api }}>{children}</Ctx.Provider>;
 }
 
-/** Which language a quoted word belongs to, so “incroyable” is not read with an English accent. */
-const OWN = new Map(WORDS.flatMap((w) => (['en', 'fr'] as const).filter((l) => l !== LANG && w.word[l] !== w.word[LANG]).map((l) => [w.word[l], l] as const)));
-/** Every piece is read by a voice of its own language, even inside one sentence. */
-export function splitScripts(text: string): SpeechPart[] {
-  const parts: SpeechPart[] = [];
-  for (const run of text.replace(/[\u2068\u2069]/g, '').match(/[\u0600-\u06FF][\u0600-\u06FF\s\d،؛؟!.:«»“”_…-]*|[^\u0600-\u06FF]+/g) ?? [text]) {
-    if (/[\u0600-\u06FF]/.test(run)) { parts.push({ text: run, lang: 'ar' }); continue; }
-    for (const piece of run.split(/([“«]\s?[^”»]+[”»])/)) {
-      const word = piece.replace(/[“”«»\s]+/g, ' ').trim().toLowerCase();
-      if (/\p{L}|\p{N}/u.test(piece)) parts.push({ text: piece, lang: OWN.get(word) ?? (LANG === 'fr' ? 'fr' : LANG === 'ar' && !/\p{L}/u.test(piece) ? 'ar' : 'en') });
-    }
-  }
-  // Join neighbours in the same language, so sentences keep their melody.
-  return parts.reduce<SpeechPart[]>((out, p) => { const last = out.at(-1); if (last && last.lang === p.lang) last.text += p.text; else out.push({ ...p }); return out; }, []);
-}
 export function useTeacher() {
   const t = useContext(Ctx);
   if (!t) throw new Error('useTeacher outside TeacherProvider');

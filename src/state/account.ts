@@ -1,6 +1,6 @@
 import type { Profile } from './types';
 import { load, save, useAccountStorage, type SaveFile } from './storage';
-import { setNaturalVoice } from '../teacher/voice';
+import { setNaturalVoice, useRecordings } from '../teacher/voice';
 
 /**
  * Who is playing. When Google sign-in is set up it is required on this computer and on https addresses.
@@ -9,17 +9,29 @@ import { setNaturalVoice } from '../teacher/voice';
 interface Status { voice?: boolean; google?: string | null; me?: string | null }
 export let googleId: string | null = null;
 export let signedIn = false;
+/** The web link has no server of ours: Google confirms who is playing, and progress stays in this browser. */
+export let webOnly = false;
+const ME = 'my-world/me';
 let rev = 0;
 
 export async function startAccount(): Promise<'play' | 'sign-in'> {
-  let st: Status = {};
+  let st: Status | null = null;
   try { const r = await fetch('/api/status', { signal: AbortSignal.timeout(5000) }); if (r.ok) st = await r.json() as Status; } catch { /* no server: play on this device only */ }
-  setNaturalVoice(!!st.voice);
+  if (!st) {
+    webOnly = true; st = {};
+    try {
+      const r = await fetch('./web.json', { cache: 'no-cache' });
+      const web = r.ok ? await r.json() as { voice?: string; google?: string | null } : {};
+      if (web.voice) await useRecordings(web.voice);
+      st = { google: web.google || null, me: localStorage.getItem(ME) };
+    } catch (e) { console.warn('Playing without recordings', e); }
+  } else setNaturalVoice(!!st.voice);
   if (!st.google || !window.isSecureContext) return 'play';
   googleId = st.google;
   if (!st.me) return 'sign-in';
   signedIn = true;
   useAccountStorage(st.me);
+  if (webOnly) return 'play';
   try {
     const r = await fetch('/api/world', { signal: AbortSignal.timeout(8000) });
     if (r.ok) { const far = await r.json() as { rev: number; profile: Profile | null }; rev = far.rev;
@@ -45,7 +57,7 @@ let onNewer: (p: Profile) => void = () => {};
 export const whenNewer = (fn: (p: Profile) => void) => { onNewer = fn; };
 /** Send progress to the child's account shortly after it changes. */
 export function keep(data: SaveFile) {
-  if (!signedIn) return;
+  if (!signedIn || webOnly) return;
   latest = data;
   clearTimeout(timer);
   timer = setTimeout(() => void send(), 1500);
@@ -74,11 +86,23 @@ async function send() {
   sending = false;
   if (latest) void send();
 }
+/** Reads Google's answer. It only chooses which world to open in this browser, so nothing else can be reached with it. */
+export async function readCredential(credential: string, clientId: string, now = Date.now()): Promise<string | null> {
+  try {
+    const part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const c = JSON.parse(atob(part)) as { aud?: string; iss?: string; exp?: number; sub?: string };
+    if (c.aud !== clientId || !/^(https:\/\/)?accounts\.google\.com$/.test(c.iss ?? '') || !c.sub || (c.exp ?? 0) * 1000 < now) return null;
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`my-world|${c.sub}`));
+    return [...new Uint8Array(h)].slice(0, 20).map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return null; }
+}
 export async function signIn(credential: string): Promise<boolean> {
+  if (webOnly) { const me = await readCredential(credential, googleId!); if (me) localStorage.setItem(ME, me); return !!me; }
   const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
   return r.ok;
 }
 export async function signOut() {
+  if (webOnly) { localStorage.removeItem(ME); location.reload(); return; }
   clearTimeout(timer);
   await send();
   await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });

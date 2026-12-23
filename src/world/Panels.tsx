@@ -8,8 +8,8 @@ import { Companion } from '../teacher/Companion';
 import { useGreeting } from '../teacher/TeacherContext';
 import { wordById, WORDS } from '../data/words';
 import { aiStatus, type AiStatus } from '../teacher/ai';
-import { canListen, canSpeak, hasNaturalVoice } from '../teacher/voice';
-import { googleId, signedIn } from '../state/account';
+import { canListen, canSpeak, hasNaturalVoice, hasRecordings } from '../teacher/voice';
+import { googleId, signedIn, webOnly } from '../state/account';
 import { LanguagePick } from './SignIn';
 import type { Settings } from '../state/types';
 
@@ -59,13 +59,13 @@ export function Parents({ onClose }: { onClose: () => void }) {
       <section><h3>{tr('Language')}</h3><LanguagePick /></section>
       <section><h3>{tr('Sound and voice')}</h3>
         {row('sound', tr('Sound effects'), tr('Little sounds when tapping and winning.'))}
-        {row('speech', tr('Teacher speaks aloud'), hasNaturalVoice() ? tr('A natural voice made on your own computer. Nothing is sent to the internet.') : `${tr('The natural voice is not running, so this device’s own voices are used. They can sound robotic.')} ${LANGS.map((l) => `${LANG_NAMES[l]}: ${canSpeak(l) ? '✓' : '✗'}`).join('  ')}`)}
+        {row('speech', tr('Teacher speaks aloud'), hasRecordings() ? tr('A natural voice, recorded in advance. Stories your child writes use the voice of this device.') : hasNaturalVoice() ? tr('A natural voice made on your own computer. Nothing is sent to the internet.') : `${tr('The natural voice is not running, so this device’s own voices are used. They can sound robotic.')} ${LANGS.map((l) => `${LANG_NAMES[l]}: ${canSpeak(l) ? '✓' : '✗'}`).join('  ')}`)}
         {row('subtitles', tr('Subtitles'), tr('Show what the teacher says.'))}
         {row('mic', tr('Microphone answers'), canListen ? tr('In Chrome and Edge, recordings are sent to the browser maker’s speech service to become text. Nothing is kept by My World.') : tr('This browser cannot do speech recognition here. It needs Chrome, Edge or Safari, on this computer or over https.'), !canListen)}</section>
       <section><h3>{tr('AI teacher')}</h3>
         {row('ai', tr('Free conversation with AI'), ai === 'ready' ? tr('Chat messages are sent to Anthropic’s Claude to create replies. The child’s first name is replaced before sending. AI can make mistakes, so please stay nearby.') : ai === 'no-key' ? tr('Not set up yet. The built-in teacher is used instead. The README explains how to add an API key.') : ai === 'offline' ? tr('The My World server is not running, so the built-in teacher is used instead.') : 'Checking…', ai !== 'ready' && !p.settings.ai)}</section>
       <section><h3>{tr('World')}</h3>{row('unlockAll', tr('Unlock everything'), tr('Open all islands and outfits without collecting stars.'))}</section>
-      <section><h3>{tr('Data')}</h3><p className="muted">{signedIn ? tr('Progress is saved in this browser and on the My World server, under a scrambled number. The email address and photo of the Google account are not kept.') : googleId ? tr('Everything is saved only in this browser. Clearing the browser’s data erases it.') : `${tr('Everything is saved only in this browser. Clearing the browser’s data erases it.')} ${tr('Google sign-in is not set up yet: the README explains how.')}`}</p>
+      <section><h3>{tr('Data')}</h3><p className="muted">{signedIn && webOnly ? tr('Progress is saved in this browser, under this Google account. The Google email address and photo are not kept.') : signedIn ? tr('Progress is saved in this browser and on the My World server, under a scrambled number. The email address and photo of the Google account are not kept.') : googleId ? tr('Everything is saved only in this browser. Clearing the browser’s data erases it.') : `${tr('Everything is saved only in this browser. Clearing the browser’s data erases it.')} ${tr('Google sign-in is not set up yet: the README explains how.')}`}</p>
         {!sure ? <Button tone="plain" onClick={() => setSure(true)}>{tr('Delete the world of {0}', p.name)}</Button>
           : <div className="danger"><p>{tr('This erases the teacher, stars, drawings and stories of {0}. It cannot be undone.', p.name)}</p><div className="row"><Button tone="pink" onClick={() => deleteProfile(p.id)}>{tr('Delete forever')}</Button><Button tone="plain" onClick={() => setSure(false)}>{tr('Keep it')}</Button></div></div>}</section>
     </div>

@@ -12,6 +12,7 @@
     "start": "npm run build && node server/index.mjs",
     "share": "npm run build && node server/index.mjs --share",
     "voice": "node scripts/get-voice.mjs",
+    "record": "node scripts/record-voice.mjs",
     "test": "vitest run"
   },
   "dependencies": {

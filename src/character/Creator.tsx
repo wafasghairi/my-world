@@ -1,12 +1,13 @@
 import { tr } from '../i18n';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Look, Pose, Emotion } from '../state/types';
 import { useProfile, useStore } from '../state/store';
 import { DEFAULT_LOOK } from '../state/storage';
 import { Character } from './Character';
 import * as O from './options';
 import { Button, Icon, TopBar } from '../ui/ui';
-import { speak } from '../teacher/voice';
+import { aloud, speak } from '../teacher/voice';
+import { at as keepDraft, cameFrom } from '../state/place';
 import { play } from '../audio/sfx';
 
 type Tab = 'face' | 'eyes' | 'hair' | 'clothes' | 'shoes' | 'extras' | 'voice';
@@ -17,12 +18,14 @@ const TABS: { id: Tab; name: string; art: string }[] = [
 export function Creator({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const p = useProfile();
   const { update } = useStore();
-  const [look, setLook] = useState<Look>(p.look ?? DEFAULT_LOOK);
-  const [name, setName] = useState(p.characterName);
+  const [draft] = useState(() => cameFrom().draft as { look: Look; name: string } | undefined);
+  const [look, setLook] = useState<Look>(draft?.look ?? p.look ?? DEFAULT_LOOK);
+  const [name, setName] = useState(draft?.name ?? p.characterName);
   const [tab, setTab] = useState<Tab>('face');
   const [act, setAct] = useState<{ pose: Pose; emotion?: Emotion }>({ pose: 'wave' });
   const [naming, setNaming] = useState(false);
   const first = !p.look;
+  useEffect(() => { keepDraft({ draft: { look, name } }); return () => keepDraft({ draft: undefined }); }, [look, name]);
 
   const set = (patch: Partial<Look>) => { play('pop'); setLook((l) => ({ ...l, ...patch })); setAct({ pose: 'idle' }); };
   /** Every choice is shown on the child's own character, not as a generic icon. */
@@ -78,7 +81,7 @@ export function Creator({ onDone, onBack }: { onDone: () => void; onBack: () => 
             {tab === 'extras' && <>{picks(tr('On the head'), 'headwear', O.HEADWEAR)}{picks(tr('Glasses'), 'eyewear', O.EYEWEAR)}{picks(tr('Something special'), 'extra', O.EXTRAS, false)}</>}
             {tab === 'voice' && <>
               <fieldset className="picks"><legend>{tr('Usual mood')}</legend><div className="pick-row">{O.EXPRESSIONS.map((e) => <button key={e.id} className={look.expression === e.id ? 'on' : ''} aria-pressed={look.expression === e.id} onClick={() => set({ expression: e.id })}><span className="thumb"><Character look={look} emotion={e.id} bust title="" /></span><span>{e.name}</span></button>)}</div></fieldset>
-              <fieldset className="picks"><legend>{tr('Voice (tap to listen)')}</legend><div className="voice-row">{O.VOICES.map((v) => <button key={v.id} className={look.voice === v.id ? 'on' : ''} aria-pressed={look.voice === v.id} onClick={() => { set({ voice: v.id }); speak([{ text: tr('Hello {0}! This is my voice.', p.name) }], v.id, () => setAct({ pose: 'idle' })); setAct({ pose: 'wave' }); }}><Icon name="sound" /> {v.name}</button>)}</div></fieldset>
+              <fieldset className="picks"><legend>{tr('Voice (tap to listen)')}</legend><div className="voice-row">{O.VOICES.map((v) => <button key={v.id} className={look.voice === v.id ? 'on' : ''} aria-pressed={look.voice === v.id} onClick={() => { set({ voice: v.id }); speak(aloud(tr('Hello {0}! This is my voice.', p.name), [p.name]), v.id, () => setAct({ pose: 'idle' })); setAct({ pose: 'wave' }); }}><Icon name="sound" /> {v.name}</button>)}</div></fieldset>
             </>}
           </div>
         </section>

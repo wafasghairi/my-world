@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { IslandId } from '../state/types';
 import { islandById } from '../state/islands';
 import { useProfile } from '../state/store';
@@ -6,6 +6,7 @@ import { Companion } from '../teacher/Companion';
 import { useGreeting, useTeacher } from '../teacher/TeacherContext';
 import { THEME } from '../world/IslandArt';
 import { Icon, Stars, TopBar } from '../ui/ui';
+import { at, cameFrom } from '../state/place';
 import { play } from '../audio/sfx';
 
 export interface Activity { id: string; title: string; art: string; blurb: string; intro?: string; view: (exit: () => void) => ReactNode }
@@ -14,7 +15,8 @@ export interface Activity { id: string; title: string; art: string; blurb: strin
 export function IslandShell({ id, activities, onBack, children }: { id: IslandId; activities: Activity[]; onBack: () => void; children?: ReactNode }) {
   const p = useProfile();
   const { say, hush } = useTeacher();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => { const o = cameFrom().open; return activities.some((a) => a.id === o) ? o! : null; });
+  useEffect(() => { at({ open, unsaved: id === 'creativity' && (open === 'draw' || open === 'story' || open === 'colour') }); return () => at({ open: null, unsaved: false }); }, [open, id]);
   const island = islandById(id);
   const theme = THEME[id];
   useGreeting(island.hello, { pose: 'wave', emotion: 'excited' });

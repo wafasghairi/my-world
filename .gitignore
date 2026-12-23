@@ -2,6 +2,7 @@ node_modules
 /dist
 .env
 /voice-model
+/voice-web
 /data
 
 .claude

@@ -615,9 +615,9 @@
  "Alright, off we go!": "حسنا، هيا نكمل!",
  "Hello {0}! I am so happy to see you.": "مرحبا {0}! ما أجمل أن أراك!",
  "I feel fantastic, because we are together!": "أنا في أحسن حال، لأننا معا!",
- "You are {0}, and this whole world is named after you!": "أنت {0}، وهذا العالم كله يحمل اسمك!",
+ "This whole world is named after you, {0}!": "هذا العالم كله يحمل اسمك يا {0}!",
  "You already learned all five words for today! Five new ones arrive tomorrow. You can play with them again on Vocabulary Island.": "تعلمت كلمات اليوم الخمس كلها! ستصل خمس كلمات جديدة غدا. يمكنك أن تلعب بها من جديد في جزيرة الكلمات.",
- "I am {0}, and you created me! I am a computer character, and I love learning with you.": "أنا {0}، وأنت من صنعني! أنا شخصية في الحاسوب، وأحب أن أتعلم معك.",
+ "{0}, that is me! You created me. I am a computer character, and I love learning with you.": "{0}، هذا أنا! أنت من صنعني. أنا شخصية في الحاسوب، وأحب أن أتعلم معك.",
  "You are very welcome!": "على الرحب والسعة!",
  "Goodbye, {0}! You worked well today. Come back soon!": "إلى اللقاء يا {0}! عملت جيدا اليوم. عد قريبا!",
  "“{0}” means {1}. For example: {2}": "معنى «{0}»: {1}. مثلا: {2}",
@@ -1484,5 +1484,8 @@
  "Heart shape": "على شكل قلب",
  "Round eyes": "دائرية",
  "Short brows": "قصيران",
- "{0} discoveries": "عدد الاكتشافات: {0}"
+ "{0} discoveries": "عدد الاكتشافات: {0}",
+ "Your work here is not saved yet. Change the language and start it again?": "عملك هنا لم يحفظ بعد. هل تريد تغيير اللغة والبدء من جديد؟",
+ "Progress is saved in this browser, under this Google account. The Google email address and photo are not kept.": "يحفظ التقدم في هذا المتصفح تحت حساب Google هذا. لا نحتفظ بعنوان البريد ولا بالصورة.",
+ "A natural voice, recorded in advance. Stories your child writes use the voice of this device.": "صوت طبيعي مسجل مسبقا. القصص التي يكتبها طفلك تقرأ بصوت هذا الجهاز."
 }

@@ -29,7 +29,7 @@ function load() {
           vectorEstimator: file('vector_estimator.int8.onnx'), vocoder: file('vocoder.int8.onnx'),
           ttsJson: file('tts.json'), unicodeIndexer: file('unicode_indexer.bin'), voiceStyle: file('voice.bin'),
         },
-        numThreads: Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))), provider: 'cpu',
+        numThreads: Number(process.env.VOICE_THREADS) || Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))), provider: 'cpu',
       },
       maxNumSentences: 1,
     });
@@ -59,6 +59,13 @@ export function parseVoice(b, bad) {
   const text = b.text.replace(/\s+/g, ' ').trim().slice(0, 400);
   if (!/[\p{L}\p{N}]/u.test(text)) throw bad('nothing to say');
   return { text, lang: b.lang, style: Object.hasOwn(STYLES, b.style) ? b.style : 'bright' };
+}
+
+/** For recordings made in advance (scripts/record-voice.mjs): twice the steps, because nobody is waiting. */
+export async function record(text, lang) {
+  const { sherpa, tts } = await load();
+  const audio = await tts.generateAsync({ text, enableExternalBuffer: false, generationConfig: new sherpa.GenerationConfig({ sid: STYLES.bright.sid, speed: 1, numSteps: 10, extra: { lang } }) });
+  return toWav(audio.samples, audio.sampleRate);
 }
 
 /** Recent sentences stay in memory only: they can contain a child's name, so they are never written to disk. */

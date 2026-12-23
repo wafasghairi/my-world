@@ -60,7 +60,7 @@ describe('speech', () => {
   beforeEach(() => vi.resetModules());
   it('reads each piece with a voice of its own language', async () => {
     (await import('../src/i18n')).useDictionary('fr', fr);
-    const { splitScripts } = await import('../src/teacher/TeacherContext');
+    const { splitScripts } = await import('../src/teacher/pieces');
     const { WORDS } = await import('../src/data/words');
     const w = WORDS.find((x) => x.word.en !== x.word.fr)!;
     expect(splitScripts(`Bonjour ! En anglais : « ${w.word.en} ». En arabe : « ${w.word.ar} ».`).map((x) => x.lang)).toEqual(['fr', 'en', 'fr', 'ar']);
